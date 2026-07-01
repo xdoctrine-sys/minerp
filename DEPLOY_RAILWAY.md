@@ -5,9 +5,20 @@
 - `SECRET_KEY`
 - `DEBUG=False`
 - `DATABASE_URL`
-- `DJANGO_SUPERUSER_USERNAME`
 - `DJANGO_SUPERUSER_EMAIL`
 - `DJANGO_SUPERUSER_PASSWORD`
+
+Optionnel :
+
+- `DJANGO_SUPERUSER_USERNAME`
+
+Le bootstrap admin accepte aussi ces aliases :
+
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+- `ADMIN_USERNAME`
+
+Si `DJANGO_SUPERUSER_USERNAME` ou `ADMIN_USERNAME` n'est pas defini, le username est derive automatiquement depuis l'email.
 
 Variables optionnelles :
 

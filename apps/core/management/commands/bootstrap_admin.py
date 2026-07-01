@@ -8,16 +8,28 @@ class Command(BaseCommand):
     help = "Create or update the deployment superuser from environment variables."
 
     def handle(self, *args, **options):
-        username = os.environ.get("DJANGO_SUPERUSER_USERNAME", "").strip()
-        email = os.environ.get("DJANGO_SUPERUSER_EMAIL", "").strip()
-        password = os.environ.get("DJANGO_SUPERUSER_PASSWORD", "").strip()
+        username = (
+            os.environ.get("DJANGO_SUPERUSER_USERNAME", "").strip()
+            or os.environ.get("ADMIN_USERNAME", "").strip()
+        )
+        email = (
+            os.environ.get("DJANGO_SUPERUSER_EMAIL", "").strip()
+            or os.environ.get("ADMIN_EMAIL", "").strip()
+        )
+        password = (
+            os.environ.get("DJANGO_SUPERUSER_PASSWORD", "").strip()
+            or os.environ.get("ADMIN_PASSWORD", "").strip()
+        )
 
-        if not username:
-            self.stdout.write(self.style.WARNING("Skipping admin bootstrap: DJANGO_SUPERUSER_USERNAME is not set."))
-            return
+        if not username and email:
+            username = email.split("@", 1)[0].strip()
 
         if not password:
-            self.stdout.write(self.style.WARNING("Skipping admin bootstrap: DJANGO_SUPERUSER_PASSWORD is not set."))
+            self.stdout.write(self.style.WARNING("Skipping admin bootstrap: admin password env var is not set."))
+            return
+
+        if not username:
+            self.stdout.write(self.style.WARNING("Skipping admin bootstrap: admin username/email env var is not set."))
             return
 
         if not email:

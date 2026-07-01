@@ -3,6 +3,10 @@ from pathlib import Path
 
 import dj_database_url
 
+from config.env import load_env_file
+
+load_env_file()
+
 
 def env_bool(name, default=False):
     value = os.environ.get(name)
