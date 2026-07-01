@@ -54,7 +54,7 @@
     </section>
 
     <div id="create-company-modal" class="hs-overlay pointer-events-none fixed inset-0 z-[80] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/50">
-        <div class="mt-10 flex min-h-[calc(100%-4rem)] items-center justify-center px-4 opacity-0 transition-all duration-300 ease-out hs-overlay-open:opacity-100 sm:mx-auto sm:w-full sm:max-w-lg">
+        <div class="mx-auto mt-10 flex min-h-[calc(100%-4rem)] w-full max-w-lg items-center justify-center px-4">
             <div class="pointer-events-auto flex w-full flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl">
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <h3 class="text-lg font-bold text-slate-800">إضافة شركة جديدة</h3>
@@ -97,7 +97,7 @@
                 var modal = document.getElementById("create-company-modal");
                 if (!modal) return;
                 modal.classList.remove("hidden");
-                modal.classList.add("open", "hs-overlay-open");
+                modal.classList.remove("pointer-events-none");
             });
         </script>
     {% endif %}
