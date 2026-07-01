@@ -10,6 +10,16 @@
             <p class="mt-2 text-sm text-emerald-100">سيتم حفظ الشركة النشطة داخل الجلسة الحالية.</p>
         </div>
 
+        <div class="mb-6 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">إضافة شركة جديدة</h3>
+                    <p class="mt-1 text-sm text-slate-500">يمكنك إنشاء الشركة الأولى مباشرة من هنا وسيتم ربطك بها كمالك للنظام.</p>
+                </div>
+                <button type="button" data-hs-overlay="#create-company-modal" class="btn-primary">إضافة شركة</button>
+            </div>
+        </div>
+
         {% if memberships %}
             <div class="grid gap-4 sm:grid-cols-2">
                 {% for membership in memberships %}
@@ -37,8 +47,58 @@
         {% else %}
             <div class="rounded-[28px] border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
                 <h3 class="text-lg font-bold text-slate-800">لا توجد شركات مرتبطة بهذا المستخدم</h3>
-                <p class="mt-2 text-sm text-slate-500">أضف عضوية شركة من لوحة الإدارة ثم أعد تسجيل الدخول.</p>
+                <p class="mt-2 text-sm text-slate-500">استخدم الزر التالي لإنشاء شركتك الأولى وسيتم منحك صلاحية المالك تلقائياً.</p>
+                <button type="button" data-hs-overlay="#create-company-modal" class="btn-primary mt-6">إنشاء أول شركة</button>
             </div>
         {% endif %}
     </section>
+
+    <div id="create-company-modal" class="hs-overlay pointer-events-none fixed inset-0 z-[80] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/50">
+        <div class="mt-10 flex min-h-[calc(100%-4rem)] items-center justify-center px-4 opacity-0 transition-all duration-300 ease-out hs-overlay-open:opacity-100 sm:mx-auto sm:w-full sm:max-w-lg">
+            <div class="pointer-events-auto flex w-full flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                    <h3 class="text-lg font-bold text-slate-800">إضافة شركة جديدة</h3>
+                    <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-hs-overlay="#create-company-modal">×</button>
+                </div>
+                <form method="post" class="space-y-4 px-5 py-5">
+                    {% csrf_token %}
+                    <div>
+                        <label for="{{ company_form.name.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ company_form.name.label }}</label>
+                        <input
+                            type="text"
+                            name="{{ company_form.name.html_name }}"
+                            id="{{ company_form.name.id_for_label }}"
+                            value="{{ company_form.name.value|default_if_none:'' }}"
+                            placeholder="{{ company_form.name.field.widget.attrs.placeholder }}"
+                            class="block w-full rounded-2xl border-slate-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-emerald-500"
+                            required
+                        >
+                        {% if company_form.name.errors %}
+                            <p class="mt-2 text-sm text-rose-600">{{ company_form.name.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+                        سيتم إنشاء الشركة وربطها بحسابك الحالي بصلاحية <span class="font-bold text-slate-700">owner</span>.
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary w-full">حفظ الشركة</button>
+                        <button type="button" class="inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700" data-hs-overlay="#create-company-modal">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {% if company_form.errors %}
+        <script>
+            window.addEventListener("load", function () {
+                var modal = document.getElementById("create-company-modal");
+                if (!modal) return;
+                modal.classList.remove("hidden");
+                modal.classList.add("open", "hs-overlay-open");
+            });
+        </script>
+    {% endif %}
 {% endblock %}
