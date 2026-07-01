@@ -1,0 +1,17 @@
+[phases.setup]
+nixPkgs = ["python312", "nodejs_20"]
+
+[phases.install]
+cmds = [
+  "python -m pip install --upgrade pip",
+  "pip install -r requirements.txt",
+  "npm ci"
+]
+
+[phases.build]
+cmds = [
+  "npm run build:css"
+]
+
+[start]
+cmd = "bash scripts/railway-start.sh"

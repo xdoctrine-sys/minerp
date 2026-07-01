@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}mini_erp_saas{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen overflow-x-hidden bg-slate-100 text-slate-800" style="font-family: 'Tajawal', sans-serif;">
+    <header class="fixed inset-x-0 top-0 z-40 border-b border-emerald-500 bg-emerald-600 text-white shadow-sm">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+            <div class="flex items-center gap-3">
+                <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white md:hidden" data-hs-overlay="#mobile-menu">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div>
+                    <p class="text-xs text-emerald-100">mini_erp_saas</p>
+                    <h1 class="text-lg font-bold">لوحة التحكم</h1>
+                </div>
+            </div>
+            <div class="hidden md:block">
+                {% if active_company %}
+                    <div class="hs-dropdown relative inline-flex">
+                        <button id="header-company-dropdown" type="button" class="hs-dropdown-toggle rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white">
+                            {{ active_company.name }}
+                        </button>
+                        <div class="hs-dropdown-menu z-50 mt-2 hidden min-w-56 rounded-2xl border border-slate-200 bg-white p-2 opacity-0 shadow-lg transition-[opacity,margin] duration hs-dropdown-open:opacity-100" role="menu" aria-orientation="vertical" aria-labelledby="header-company-dropdown">
+                            <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'dashboard:index' %}">الداشبورد</a>
+                            <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'companies:select' %}">تبديل الشركة</a>
+                            <a class="block rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" href="{% url 'accounts:logout' %}">تسجيل الخروج</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div id="mobile-menu" class="hs-overlay pointer-events-none fixed inset-0 z-[70] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/40">
+        <div class="pointer-events-auto me-auto min-h-screen w-80 max-w-[85vw] bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <div>
+                    <p class="text-xs text-slate-500">الشركة النشطة</p>
+                    <p class="text-base font-bold text-slate-800">{% if active_company %}{{ active_company.name }}{% else %}غير محددة{% endif %}</p>
+                </div>
+                <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-hs-overlay="#mobile-menu">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <div class="space-y-2 px-4 py-5 text-sm font-medium text-slate-700">
+                <a href="{% url 'dashboard:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">الرئيسية</a>
+                <a href="{% url 'orders:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">الطلبات</a>
+                <a href="{% url 'products:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">المنتجات</a>
+                <a href="{% url 'expenses:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">المصروفات</a>
+                <a href="{% url 'treasury:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">الخزينة</a>
+                <a href="{% url 'companies:select' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">تبديل الشركة</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="mx-auto max-w-6xl px-4 pb-28 pt-20 md:pb-10">
+        {% if messages %}
+            <div class="mb-4 space-y-3">
+                {% for message in messages %}
+                    <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if request.user.is_authenticated %}
+        <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden">
+            <div class="grid grid-cols-5 gap-1 px-2 py-2 text-[11px] font-medium text-slate-500">
+                <a href="{% url 'dashboard:index' %}" class="flex flex-col items-center gap-1 rounded-2xl px-2 py-2 {% if '/dashboard/' in request.path %}bg-emerald-50 text-emerald-700{% endif %}">
+                    <span>الرئيسية</span>
+                </a>
+                <a href="{% url 'orders:index' %}" class="flex flex-col items-center gap-1 rounded-2xl px-2 py-2 {% if '/orders/' in request.path %}bg-emerald-50 text-emerald-700{% endif %}">
+                    <span>الطلبات</span>
+                </a>
+                <a href="{% url 'products:index' %}" class="flex flex-col items-center gap-1 rounded-2xl px-2 py-2 {% if '/products/' in request.path %}bg-emerald-50 text-emerald-700{% endif %}">
+                    <span>المنتجات</span>
+                </a>
+                <a href="{% url 'expenses:index' %}" class="flex flex-col items-center gap-1 rounded-2xl px-2 py-2 {% if '/expenses/' in request.path %}bg-emerald-50 text-emerald-700{% endif %}">
+                    <span>المصروفات</span>
+                </a>
+                <button type="button" data-hs-overlay="#quick-order-modal" class="rounded-2xl bg-emerald-600 px-2 py-2 text-white">
+                    طلب جديد
+                </button>
+            </div>
+        </nav>
+    {% endif %}
+
+    <div id="quick-order-modal" class="hs-overlay pointer-events-none fixed inset-0 z-[80] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/50">
+        <div class="mt-10 flex min-h-[calc(100%-4rem)] items-center justify-center px-4 opacity-0 transition-all duration-300 ease-out hs-overlay-open:opacity-100 sm:mx-auto sm:w-full sm:max-w-lg">
+            <div class="pointer-events-auto flex w-full flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                    <h3 class="text-lg font-bold text-slate-800">طلب جديد</h3>
+                    <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-hs-overlay="#quick-order-modal">×</button>
+                </div>
+                <div class="space-y-3 px-5 py-5 text-sm text-slate-600">
+                    <p>واجهة إنشاء الطلبات الكاملة ستصل في المرحلة 3.</p>
+                    <div class="rounded-2xl bg-slate-50 p-4">المودال يعمل من خلال Preline في المرحلة 1.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'vendor/preline/preline.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
