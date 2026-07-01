@@ -2,12 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 
+from .forms import ERPAuthenticationForm
 from apps.companies.services import get_user_memberships
 
 
 class ERPLoginView(LoginView):
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
+    authentication_form = ERPAuthenticationForm
 
 
 def post_login_redirect(request):
