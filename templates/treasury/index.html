@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}الخزينة | mini_erp_saas{% endblock %}
+
+{% block content %}
+    <section class="space-y-6">
+        <div class="rounded-[28px] bg-gradient-to-br from-emerald-600 to-emerald-500 px-6 py-6 text-white shadow-sm">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h2 class="text-2xl font-extrabold">إدارة الخزينة</h2>
+                    <p class="mt-2 text-sm text-emerald-100">متابعة كل الحركات النقدية للشركة النشطة مع فلترة بسيطة وزر لتصفير الرصيد عند الحاجة.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'treasury:create' %}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 shadow-sm">معاملة جديدة</a>
+                    <form method="post" action="{% url 'treasury:reset_balance' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="inline-flex items-center justify-center rounded-2xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white">
+                            تصفير الرصيد
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">إجمالي الحركات</p>
+                <p class="mt-3 text-2xl font-extrabold text-slate-900">{{ period_summary.total_all|floatformat:2 }} <span class="text-sm font-semibold text-slate-400">QAR</span></p>
+                <p class="mt-2 text-xs text-slate-400">{{ period_summary.total_count }} حركة في النتائج الحالية</p>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">إجمالي الداخل</p>
+                <p class="mt-3 text-2xl font-extrabold text-emerald-700">{{ period_summary.total_in|floatformat:2 }} <span class="text-sm font-semibold text-emerald-300">QAR</span></p>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">إجمالي الخارج</p>
+                <p class="mt-3 text-2xl font-extrabold text-rose-700">{{ period_summary.total_out|floatformat:2 }} <span class="text-sm font-semibold text-rose-300">QAR</span></p>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">الرصيد الحالي</p>
+                <p class="mt-3 text-2xl font-extrabold {% if current_balance >= 0 %}text-slate-900{% else %}text-rose-700{% endif %}">{{ current_balance|floatformat:2 }} <span class="text-sm font-semibold text-slate-400">QAR</span></p>
+                <p class="mt-2 text-xs text-slate-400">صافي النتائج المعروضة: {{ period_summary.total_net|floatformat:2 }} QAR</p>
+            </div>
+        </div>
+
+        <div class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div class="mb-4">
+                <h3 class="text-lg font-bold text-slate-800">تصفية الحركات</h3>
+                <p class="text-sm text-slate-500">يمكنك حصر الفترة الزمنية لمراجعة حركة الخزينة بشكل أدق.</p>
+            </div>
+            <form method="get" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {% for field in filter_form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="mt-1 text-xs text-rose-600">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="flex items-end gap-3 md:col-span-2 xl:col-span-4">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">تصفية</button>
+                    <a href="{% url 'treasury:index' %}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">إعادة الضبط</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div class="mb-5 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">سجل الحركات</h3>
+                    <p class="text-sm text-slate-500">عرض مناسب للجوال مع جدول كامل للشاشات الأكبر.</p>
+                </div>
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{{ transactions|length }} نتيجة</span>
+            </div>
+
+            <div class="space-y-4 md:hidden">
+                {% for transaction in transactions %}
+                    <article class="rounded-3xl border border-slate-200 p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h4 class="text-base font-bold text-slate-800">{{ transaction.arabic_type_label }}</h4>
+                                <p class="text-xs text-slate-400">{{ transaction.date|date:"Y-m-d H:i" }}</p>
+                            </div>
+                            <span class="rounded-full px-3 py-1 text-xs font-bold {% if transaction.direction == 'in' %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-rose-700{% endif %}">{{ transaction.arabic_direction_label }}</span>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-500">
+                            <div class="rounded-2xl bg-slate-50 px-3 py-2">المبلغ: <span class="font-semibold {% if transaction.direction == 'in' %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ transaction.amount|floatformat:2 }} QAR</span></div>
+                            <div class="rounded-2xl bg-slate-50 px-3 py-2">الصافي: <span class="font-semibold {% if transaction.signed_amount >= 0 %}text-slate-700{% else %}text-rose-700{% endif %}">{{ transaction.signed_amount|floatformat:2 }} QAR</span></div>
+                        </div>
+                        <p class="mt-3 text-sm text-slate-500">{{ transaction.description|default:"لا يوجد وصف" }}</p>
+                        <div class="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+                            {% if transaction.related_order %}
+                                <a href="{% url 'orders:detail' transaction.related_order.pk %}" class="rounded-xl border border-slate-200 px-3 py-2 text-slate-700">الطلب {{ transaction.related_order.order_number }}</a>
+                            {% endif %}
+                            {% if transaction.related_expense %}
+                                <a href="{% url 'expenses:edit' transaction.related_expense.pk %}" class="rounded-xl border border-slate-200 px-3 py-2 text-slate-700">المصروف المرتبط</a>
+                            {% endif %}
+                            {% if transaction.created_by %}
+                                <span class="rounded-xl bg-slate-50 px-3 py-2 text-slate-500">{{ transaction.created_by }}</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+                        لا توجد حركات خزينة مطابقة للفلاتر الحالية
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="hidden overflow-x-auto md:block">
+                <table class="min-w-full divide-y divide-slate-200 text-right text-sm">
+                    <thead class="bg-slate-50 text-slate-500">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">التاريخ</th>
+                            <th class="px-4 py-3 font-semibold">النوع</th>
+                            <th class="px-4 py-3 font-semibold">الاتجاه</th>
+                            <th class="px-4 py-3 font-semibold">المبلغ</th>
+                            <th class="px-4 py-3 font-semibold">الصافي</th>
+                            <th class="px-4 py-3 font-semibold">الوصف</th>
+                            <th class="px-4 py-3 font-semibold">الربط</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td class="px-4 py-4 text-slate-500">{{ transaction.date|date:"Y-m-d H:i" }}</td>
+                                <td class="px-4 py-4 font-semibold text-slate-800">{{ transaction.arabic_type_label }}</td>
+                                <td class="px-4 py-4">
+                                    <span class="rounded-full px-3 py-1 text-xs font-bold {% if transaction.direction == 'in' %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-rose-700{% endif %}">{{ transaction.arabic_direction_label }}</span>
+                                </td>
+                                <td class="px-4 py-4 font-bold {% if transaction.direction == 'in' %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ transaction.amount|floatformat:2 }} QAR</td>
+                                <td class="px-4 py-4 font-semibold {% if transaction.signed_amount >= 0 %}text-slate-800{% else %}text-rose-700{% endif %}">{{ transaction.signed_amount|floatformat:2 }} QAR</td>
+                                <td class="px-4 py-4 text-slate-500">{{ transaction.description|default:"-"|truncatechars:60 }}</td>
+                                <td class="px-4 py-4">
+                                    <div class="flex flex-wrap gap-2 text-xs font-bold">
+                                        {% if transaction.related_order %}
+                                            <a href="{% url 'orders:detail' transaction.related_order.pk %}" class="rounded-xl border border-slate-200 px-3 py-2 text-slate-700">{{ transaction.related_order.order_number }}</a>
+                                        {% endif %}
+                                        {% if transaction.related_expense %}
+                                            <a href="{% url 'expenses:edit' transaction.related_expense.pk %}" class="rounded-xl border border-slate-200 px-3 py-2 text-slate-700">مصروف</a>
+                                        {% endif %}
+                                        {% if not transaction.related_order and not transaction.related_expense %}
+                                            <span class="text-slate-400">-</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="px-4 py-10 text-center text-slate-500">لا توجد حركات خزينة مطابقة للفلاتر الحالية</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}

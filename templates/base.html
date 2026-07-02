@@ -88,9 +88,9 @@
                 <a href="{% url 'expenses:index' %}" class="flex flex-col items-center gap-1 rounded-2xl px-2 py-2 {% if '/expenses/' in request.path %}bg-emerald-50 text-emerald-700{% endif %}">
                     <span>المصروفات</span>
                 </a>
-                <button type="button" data-hs-overlay="#quick-order-modal" class="rounded-2xl bg-emerald-600 px-2 py-2 text-white">
+                <a href="{% url 'orders:create' %}" class="rounded-2xl bg-emerald-600 px-2 py-2 text-center text-white">
                     طلب جديد
-                </button>
+                </a>
             </div>
         </nav>
     {% endif %}
@@ -103,8 +103,9 @@
                     <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-hs-overlay="#quick-order-modal">×</button>
                 </div>
                 <div class="space-y-3 px-5 py-5 text-sm text-slate-600">
-                    <p>واجهة إنشاء الطلبات الكاملة ستصل في المرحلة 3.</p>
-                    <div class="rounded-2xl bg-slate-50 p-4">المودال يعمل من خلال Preline في المرحلة 1.</div>
+                    <p>تم تفعيل صفحة إنشاء الطلبات الكاملة.</p>
+                    <div class="rounded-2xl bg-slate-50 p-4">يمكنك الآن الانتقال مباشرة إلى شاشة الطلبات وإنشاء طلب جديد.</div>
+                    <a href="{% url 'orders:create' %}" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-4 py-3 font-bold text-white">فتح شاشة الطلب الجديد</a>
                 </div>
             </div>
         </div>

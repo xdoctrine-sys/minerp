@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | mini_erp_saas{% endblock %}
+
+{% block content %}
+    <section class="space-y-6">
+        <div class="rounded-[28px] bg-gradient-to-br from-emerald-600 to-emerald-500 px-6 py-6 text-white shadow-sm">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h2 class="text-2xl font-extrabold">{{ page_title }}</h2>
+                    <p class="mt-2 text-sm text-emerald-100">{{ page_description }}</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="{% url 'expenses:index' %}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 shadow-sm">رجوع</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            {% if not form.fields.category.queryset.exists %}
+                <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    لا توجد تصنيفات مصروفات مفعلة لهذه الشركة. يمكنك إضافتها من لوحة الإدارة أولاً.
+                </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="grid gap-4 md:grid-cols-2">
+                    {% for field in form %}
+                        <div class="{% if field.name == 'description' or field.name == 'receipt_file' %}md:col-span-2{% endif %}">
+                            <label for="{{ field.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <p class="mt-1 text-xs text-rose-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="rounded-3xl bg-slate-50 p-4 text-sm text-slate-600">
+                    عند اعتماد مصروف نقدي سيتم إنشاء حركة سحب تلقائياً داخل الخزينة.
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">{{ submit_label }}</button>
+                    <a href="{% url 'expenses:index' %}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}

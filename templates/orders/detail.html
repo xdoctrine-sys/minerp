@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ order.order_number }} | mini_erp_saas{% endblock %}
+
+{% block content %}
+    <section class="space-y-6">
+        <div class="rounded-[28px] bg-gradient-to-br from-emerald-600 to-emerald-500 px-6 py-6 text-white shadow-sm">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <p class="text-sm text-emerald-100">رقم الطلب</p>
+                    <h2 class="mt-2 text-2xl font-extrabold">{{ order.order_number }}</h2>
+                    <p class="mt-2 text-sm text-emerald-100">{{ order.client_name }} · {{ order.created_at|date:"Y-m-d h:i A" }}</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'orders:edit' order.pk %}" class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 shadow-sm">تعديل الطلب</a>
+                    <a href="{% url 'orders:payment' order.pk %}" class="inline-flex items-center justify-center rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white">إضافة دفعة</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">الإجمالي</p>
+                <p class="mt-3 text-2xl font-extrabold text-slate-900">{{ order.total_amount|floatformat:2 }} <span class="text-sm font-semibold text-slate-400">QAR</span></p>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">المدفوع</p>
+                <p class="mt-3 text-2xl font-extrabold text-slate-900">{{ order.paid_amount|floatformat:2 }} <span class="text-sm font-semibold text-slate-400">QAR</span></p>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">المتبقي</p>
+                <p class="mt-3 text-2xl font-extrabold text-slate-900">{{ order.remaining_amount|floatformat:2 }} <span class="text-sm font-semibold text-slate-400">QAR</span></p>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500">حالة الدفع</p>
+                <p class="mt-3 text-2xl font-extrabold text-slate-900">{{ order.get_payment_status_display }}</p>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <div class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div class="mb-5 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-800">بيانات الطلب</h3>
+                    <span class="rounded-full px-3 py-1 text-xs font-bold {% if order.status == 'pending' %}bg-amber-50 text-amber-700{% elif order.status == 'confirmed' %}bg-blue-50 text-blue-700{% elif order.status == 'delivered' %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-rose-700{% endif %}">{{ order.get_status_display }}</span>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">اسم العميل</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.client_name }}</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">رقم الهاتف</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.client_phone|default:"-" }}</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">المصدر</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.get_source_display }}</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">طريقة الدفع</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.get_payment_method_display }}</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">المجموع الفرعي</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.subtotal|floatformat:2 }} QAR</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">الخصم</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.discount|floatformat:2 }} QAR</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">رسوم التوصيل</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.delivery_fee|floatformat:2 }} QAR</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500">تم الإنشاء بواسطة</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.created_by|default:"-" }}</p>
+                    </div>
+                    <div class="rounded-3xl bg-slate-50 p-4 sm:col-span-2">
+                        <p class="text-xs text-slate-500">ملاحظات</p>
+                        <p class="mt-2 font-bold text-slate-800">{{ order.notes|default:"لا توجد ملاحظات" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div class="mb-5 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-800">سجل الدفعات</h3>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ order.payments.count }} دفعات</span>
+                </div>
+
+                <div class="space-y-3">
+                    {% for payment in order.payments.all %}
+                        <article class="rounded-3xl border border-slate-200 p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-base font-bold text-slate-800">{{ payment.amount|floatformat:2 }} QAR</p>
+                                    <p class="text-xs text-slate-400">{{ payment.payment_date|date:"Y-m-d h:i A" }}</p>
+                                </div>
+                                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{{ payment.get_payment_method_display }}</span>
+                            </div>
+                            <p class="mt-3 text-sm text-slate-500">{{ payment.note|default:"لا توجد ملاحظة" }}</p>
+                        </article>
+                    {% empty %}
+                        <div class="rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+                            لا توجد دفعات مسجلة لهذا الطلب حتى الآن.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
