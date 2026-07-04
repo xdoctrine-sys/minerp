@@ -2,10 +2,30 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import CreateCompanyForm
 from .models import CompanyMembership
 from .services import get_user_memberships
+
+
+def _safe_redirect_target(request, value, default_name="dashboard:index"):
+    if value and url_has_allowed_host_and_scheme(value, allowed_hosts={request.get_host()}):
+        return value
+    return default_name
+
+
+def _create_company_membership(request, form):
+    with transaction.atomic():
+        company = form.save()
+        CompanyMembership.objects.create(
+            user=request.user,
+            company=company,
+            role=CompanyMembership.ROLE_OWNER,
+            is_active=True,
+        )
+    request.session["active_company_id"] = company.id
+    return company
 
 
 @login_required
@@ -15,15 +35,7 @@ def select_company(request):
     if request.method == "POST":
         form = CreateCompanyForm(request.POST)
         if form.is_valid():
-            with transaction.atomic():
-                company = form.save()
-                CompanyMembership.objects.create(
-                    user=request.user,
-                    company=company,
-                    role=CompanyMembership.ROLE_OWNER,
-                    is_active=True,
-                )
-            request.session["active_company_id"] = company.id
+            company = _create_company_membership(request, form)
             messages.success(request, f"تم إنشاء الشركة {company.name} وتفعيلها بنجاح.")
             return redirect("dashboard:index")
 
@@ -42,6 +54,24 @@ def select_company(request):
             "company_form": form,
         },
     )
+
+
+@login_required
+def create_company(request):
+    if request.method != "POST":
+        return redirect("companies:select")
+
+    form = CreateCompanyForm(request.POST)
+    next_url = request.POST.get("next", "").strip()
+
+    if form.is_valid():
+        company = _create_company_membership(request, form)
+        messages.success(request, f"تم إنشاء الشركة {company.name} وتفعيلها بنجاح.")
+        return redirect(_safe_redirect_target(request, next_url))
+
+    request.session["open_company_modal"] = True
+    messages.error(request, "تعذر إنشاء الشركة. راجع الاسم ثم حاول مرة أخرى.")
+    return redirect(_safe_redirect_target(request, next_url, default_name="companies:select"))
 
 
 @login_required

@@ -24,14 +24,15 @@
                 </div>
             </div>
             <div class="hidden md:block">
-                {% if active_company %}
+                {% if request.user.is_authenticated %}
                     <div class="hs-dropdown relative inline-flex">
                         <button id="header-company-dropdown" type="button" class="hs-dropdown-toggle rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white">
-                            {{ active_company.name }}
+                            {% if active_company %}{{ active_company.name }}{% else %}اختيار الشركة{% endif %}
                         </button>
                         <div class="hs-dropdown-menu z-50 mt-2 hidden min-w-56 rounded-2xl border border-slate-200 bg-white p-2 opacity-0 shadow-lg transition-[opacity,margin] duration hs-dropdown-open:opacity-100" role="menu" aria-orientation="vertical" aria-labelledby="header-company-dropdown">
                             <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'dashboard:index' %}">الداشبورد</a>
-                            <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'companies:select' %}">تبديل الشركة</a>
+                            <button type="button" class="block w-full rounded-xl px-3 py-2 text-right text-sm text-slate-700 hover:bg-slate-100" data-hs-overlay="#select-company-modal">اختيار الشركة</button>
+                            <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'companies:select' %}">إدارة الشركات</a>
                             <a class="block rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" href="{% url 'accounts:logout' %}">تسجيل الخروج</a>
                         </div>
                     </div>
@@ -57,7 +58,8 @@
                 <a href="{% url 'products:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">المنتجات</a>
                 <a href="{% url 'expenses:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">المصروفات</a>
                 <a href="{% url 'treasury:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">الخزينة</a>
-                <a href="{% url 'companies:select' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">تبديل الشركة</a>
+                <button type="button" class="block w-full rounded-2xl px-4 py-3 text-right hover:bg-slate-100" data-hs-overlay="#select-company-modal">اختيار الشركة</button>
+                <a href="{% url 'companies:select' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">إدارة الشركات</a>
             </div>
         </div>
     </div>
@@ -111,7 +113,120 @@
         </div>
     </div>
 
+    {% if request.user.is_authenticated %}
+        <div id="select-company-modal" class="hs-overlay pointer-events-none fixed inset-0 z-[85] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/50">
+            <div class="mt-10 flex min-h-[calc(100%-4rem)] items-center justify-center px-4 opacity-0 transition-all duration-300 ease-out hs-overlay-open:opacity-100 sm:mx-auto sm:w-full sm:max-w-2xl">
+                <div class="pointer-events-auto flex w-full flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl">
+                    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">اختيار الشركة</h3>
+                            <p class="mt-1 text-sm text-slate-500">اختر الشركة التي تريد العمل عليها أو أضف شركة جديدة.</p>
+                        </div>
+                        <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-hs-overlay="#select-company-modal">×</button>
+                    </div>
+
+                    <div class="space-y-4 px-5 py-5">
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            <button type="button" id="show-company-create-form" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">Add New Company</button>
+                            <a href="{% url 'companies:select' %}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">Open Companies Page</a>
+                        </div>
+
+                        <div id="company-switch-panel" class="space-y-4">
+                            {% if company_memberships %}
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    {% for membership in company_memberships %}
+                                        <div class="rounded-[24px] border border-slate-200 p-4">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <div>
+                                                    <h4 class="text-base font-bold text-slate-800">{{ membership.company.name }}</h4>
+                                                    <p class="mt-1 text-xs text-slate-500">{{ membership.get_role_display }} · {{ membership.company.slug }}</p>
+                                                </div>
+                                                {% if active_company and active_company.id == membership.company.id %}
+                                                    <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">نشطة</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="mt-4">
+                                                <a href="{% url 'companies:switch' membership.company.id %}" class="inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold {% if active_company and active_company.id == membership.company.id %}border-emerald-200 bg-emerald-50 text-emerald-700{% else %}text-slate-700{% endif %}">
+                                                    {% if active_company and active_company.id == membership.company.id %}الشركة النشطة{% else %}العمل على هذه الشركة{% endif %}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+                                    لا توجد أي شركة مرتبطة بحسابك حالياً. استخدم زر <span class="font-bold text-slate-700">Add New Company</span> لإنشاء شركتك الأولى.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div id="company-create-panel" class="hidden space-y-4">
+                            <div class="rounded-3xl bg-slate-50 p-4 text-sm text-slate-600">
+                                سيتم إنشاء الشركة وربطها مباشرة بحسابك الحالي بصلاحية <span class="font-bold text-slate-800">owner</span> ثم تفعيلها فوراً.
+                            </div>
+
+                            <form method="post" action="{% url 'companies:create' %}" class="space-y-4">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <div>
+                                    <label for="company-create-name" class="mb-2 block text-sm font-semibold text-slate-700">{{ company_create_form.name.label }}</label>
+                                    <input
+                                        type="text"
+                                        name="{{ company_create_form.name.html_name }}"
+                                        id="company-create-name"
+                                        placeholder="{{ company_create_form.name.field.widget.attrs.placeholder }}"
+                                        class="block w-full rounded-2xl border-slate-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                        required
+                                    >
+                                </div>
+                                <div class="flex flex-col gap-3 sm:flex-row">
+                                    <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">حفظ الشركة</button>
+                                    <button type="button" id="back-to-company-list" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">العودة إلى القائمة</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
     <script src="{% static 'vendor/preline/preline.js' %}"></script>
+    <script>
+        window.addEventListener("load", function () {
+            var switchPanel = document.getElementById("company-switch-panel");
+            var createPanel = document.getElementById("company-create-panel");
+            var showCreateButton = document.getElementById("show-company-create-form");
+            var backToListButton = document.getElementById("back-to-company-list");
+            var companyModal = document.getElementById("select-company-modal");
+
+            function showCompanyList() {
+                if (switchPanel) switchPanel.classList.remove("hidden");
+                if (createPanel) createPanel.classList.add("hidden");
+            }
+
+            function showCompanyCreateForm() {
+                if (switchPanel) switchPanel.classList.add("hidden");
+                if (createPanel) createPanel.classList.remove("hidden");
+            }
+
+            if (showCreateButton) {
+                showCreateButton.addEventListener("click", showCompanyCreateForm);
+            }
+
+            if (backToListButton) {
+                backToListButton.addEventListener("click", showCompanyList);
+            }
+
+            {% if open_company_modal %}
+                if (companyModal) {
+                    companyModal.classList.remove("hidden");
+                    companyModal.classList.remove("pointer-events-none");
+                }
+                showCompanyCreateForm();
+            {% endif %}
+        });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
