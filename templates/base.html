@@ -127,8 +127,8 @@
 
                     <div class="space-y-4 px-5 py-5">
                         <div class="flex flex-col gap-3 sm:flex-row">
-                            <button type="button" id="show-company-create-form" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">Add New Company</button>
-                            <a href="{% url 'companies:select' %}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">Open Companies Page</a>
+                            <button type="button" id="show-company-create-form" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">إضافة شركة جديدة</button>
+                            <a href="{% url 'companies:select' %}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">إدارة الشركات</a>
                         </div>
 
                         <div id="company-switch-panel" class="space-y-4">
@@ -155,7 +155,7 @@
                                 </div>
                             {% else %}
                                 <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
-                                    لا توجد أي شركة مرتبطة بحسابك حالياً. استخدم زر <span class="font-bold text-slate-700">Add New Company</span> لإنشاء شركتك الأولى.
+                                    لا توجد أي شركة مرتبطة بحسابك حالياً. استخدم زر <span class="font-bold text-slate-700">إضافة شركة جديدة</span> لإنشاء شركتك الأولى.
                                 </div>
                             {% endif %}
                         </div>
@@ -176,6 +176,7 @@
                                         id="company-create-name"
                                         placeholder="{{ company_create_form.name.field.widget.attrs.placeholder }}"
                                         class="block w-full rounded-2xl border-slate-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                        autofocus
                                         required
                                     >
                                 </div>
@@ -199,6 +200,7 @@
             var showCreateButton = document.getElementById("show-company-create-form");
             var backToListButton = document.getElementById("back-to-company-list");
             var companyModal = document.getElementById("select-company-modal");
+            var companyNameInput = document.getElementById("company-create-name");
 
             function showCompanyList() {
                 if (switchPanel) switchPanel.classList.remove("hidden");
@@ -208,6 +210,12 @@
             function showCompanyCreateForm() {
                 if (switchPanel) switchPanel.classList.add("hidden");
                 if (createPanel) createPanel.classList.remove("hidden");
+                if (companyNameInput) {
+                    window.setTimeout(function () {
+                        companyNameInput.focus();
+                        companyNameInput.select();
+                    }, 50);
+                }
             }
 
             if (showCreateButton) {
