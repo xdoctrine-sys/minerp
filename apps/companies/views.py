@@ -42,16 +42,13 @@ def select_company(request):
         messages.error(request, "تعذر إنشاء الشركة. راجع البيانات ثم حاول مرة أخرى.")
 
     memberships = list(get_user_memberships(request.user))
-    if len(memberships) == 1:
-        request.session["active_company_id"] = memberships[0].company_id
-        return redirect("dashboard:index")
-
     return render(
         request,
         "companies/select_company.html",
         {
             "memberships": memberships,
             "company_form": form,
+            "open_create_company": request.GET.get("open") == "create",
         },
     )
 

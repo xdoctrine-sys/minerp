@@ -71,6 +71,7 @@
                             value="{{ company_form.name.value|default_if_none:'' }}"
                             placeholder="{{ company_form.name.field.widget.attrs.placeholder }}"
                             class="block w-full rounded-2xl border-slate-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-emerald-500"
+                            autofocus
                             required
                         >
                         {% if company_form.name.errors %}
@@ -91,13 +92,20 @@
 {% endblock %}
 
 {% block extra_js %}
-    {% if company_form.errors %}
+    {% if company_form.errors or open_create_company %}
         <script>
             window.addEventListener("load", function () {
                 var modal = document.getElementById("create-company-modal");
+                var nameInput = document.getElementById("{{ company_form.name.id_for_label }}");
                 if (!modal) return;
                 modal.classList.remove("hidden");
                 modal.classList.remove("pointer-events-none");
+                if (nameInput) {
+                    window.setTimeout(function () {
+                        nameInput.focus();
+                        nameInput.select();
+                    }, 50);
+                }
             });
         </script>
     {% endif %}

@@ -31,7 +31,7 @@
                         </button>
                         <div class="hs-dropdown-menu z-50 mt-2 hidden min-w-56 rounded-2xl border border-slate-200 bg-white p-2 opacity-0 shadow-lg transition-[opacity,margin] duration hs-dropdown-open:opacity-100" role="menu" aria-orientation="vertical" aria-labelledby="header-company-dropdown">
                             <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'dashboard:index' %}">الداشبورد</a>
-                            <button type="button" class="block w-full rounded-xl px-3 py-2 text-right text-sm text-slate-700 hover:bg-slate-100" data-hs-overlay="#select-company-modal">اختيار الشركة</button>
+                            <button type="button" class="block w-full rounded-xl px-3 py-2 text-right text-sm text-slate-700 hover:bg-slate-100" data-open-company-selector="true">اختيار الشركة</button>
                             <a class="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" href="{% url 'companies:select' %}">إدارة الشركات</a>
                             <a class="block rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" href="{% url 'accounts:logout' %}">تسجيل الخروج</a>
                         </div>
@@ -58,7 +58,8 @@
                 <a href="{% url 'products:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">المنتجات</a>
                 <a href="{% url 'expenses:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">المصروفات</a>
                 <a href="{% url 'treasury:index' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">الخزينة</a>
-                <button type="button" class="block w-full rounded-2xl px-4 py-3 text-right hover:bg-slate-100" data-hs-overlay="#select-company-modal">اختيار الشركة</button>
+                <button type="button" class="block w-full rounded-2xl px-4 py-3 text-right hover:bg-slate-100" data-open-company-selector="true">اختيار الشركة</button>
+                <a href="{% url 'companies:select' %}?open=create" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">إضافة شركة جديدة</a>
                 <a href="{% url 'companies:select' %}" class="block rounded-2xl px-4 py-3 hover:bg-slate-100">إدارة الشركات</a>
             </div>
         </div>
@@ -114,15 +115,15 @@
     </div>
 
     {% if request.user.is_authenticated %}
-        <div id="select-company-modal" class="hs-overlay pointer-events-none fixed inset-0 z-[85] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/50">
-            <div class="mt-10 flex min-h-[calc(100%-4rem)] items-center justify-center px-4 opacity-0 transition-all duration-300 ease-out hs-overlay-open:opacity-100 sm:mx-auto sm:w-full sm:max-w-2xl">
-                <div class="pointer-events-auto flex w-full flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl">
+        <div id="select-company-modal" class="pointer-events-none fixed inset-0 z-[85] hidden size-full overflow-y-auto overflow-x-hidden bg-slate-900/50">
+            <div class="relative z-10 mx-auto flex min-h-screen w-full max-w-2xl items-center justify-center px-4 py-6 sm:py-10">
+                <div class="relative z-20 pointer-events-auto flex w-full flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl">
                     <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                         <div>
                             <h3 class="text-lg font-bold text-slate-800">اختيار الشركة</h3>
                             <p class="mt-1 text-sm text-slate-500">اختر الشركة التي تريد العمل عليها أو أضف شركة جديدة.</p>
                         </div>
-                        <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-hs-overlay="#select-company-modal">×</button>
+                        <button type="button" class="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-500" data-close-company-modal="true">×</button>
                     </div>
 
                     <div class="space-y-4 px-5 py-5">
@@ -201,6 +202,46 @@
             var backToListButton = document.getElementById("back-to-company-list");
             var companyModal = document.getElementById("select-company-modal");
             var companyNameInput = document.getElementById("company-create-name");
+            var mobileMenu = document.getElementById("mobile-menu");
+            var openSelectorTriggers = document.querySelectorAll("[data-open-company-selector='true']");
+            var closeCompanyModalButtons = document.querySelectorAll("[data-close-company-modal='true']");
+
+            function closeMobileMenu() {
+                if (mobileMenu) {
+                    mobileMenu.classList.add("hidden");
+                    mobileMenu.classList.add("pointer-events-none");
+                    mobileMenu.classList.remove("open");
+                    mobileMenu.classList.remove("hs-overlay-open");
+                    mobileMenu.removeAttribute("aria-overlay");
+                }
+
+                var mobileMenuBackdrop = document.getElementById("mobile-menu-backdrop");
+                if (mobileMenuBackdrop) {
+                    mobileMenuBackdrop.remove();
+                }
+
+                document.body.classList.remove("overflow-hidden");
+            }
+
+            function openCompanyModal(openCreatePanel) {
+                if (companyModal) {
+                    companyModal.classList.remove("hidden");
+                    companyModal.classList.remove("pointer-events-none");
+                }
+                if (openCreatePanel) {
+                    showCompanyCreateForm();
+                } else {
+                    showCompanyList();
+                }
+            }
+
+            function closeCompanyModal() {
+                if (companyModal) {
+                    companyModal.classList.add("hidden");
+                    companyModal.classList.add("pointer-events-none");
+                }
+                showCompanyList();
+            }
 
             function showCompanyList() {
                 if (switchPanel) switchPanel.classList.remove("hidden");
@@ -222,16 +263,33 @@
                 showCreateButton.addEventListener("click", showCompanyCreateForm);
             }
 
+            openSelectorTriggers.forEach(function (trigger) {
+                trigger.addEventListener("click", function () {
+                    window.setTimeout(function () {
+                        closeMobileMenu();
+                        openCompanyModal(false);
+                    }, 20);
+                });
+            });
+
             if (backToListButton) {
                 backToListButton.addEventListener("click", showCompanyList);
             }
 
+            closeCompanyModalButtons.forEach(function (button) {
+                button.addEventListener("click", closeCompanyModal);
+            });
+
+            if (companyModal) {
+                companyModal.addEventListener("click", function (event) {
+                    if (event.target === companyModal) {
+                        closeCompanyModal();
+                    }
+                });
+            }
+
             {% if open_company_modal %}
-                if (companyModal) {
-                    companyModal.classList.remove("hidden");
-                    companyModal.classList.remove("pointer-events-none");
-                }
-                showCompanyCreateForm();
+                openCompanyModal(true);
             {% endif %}
         });
     </script>
